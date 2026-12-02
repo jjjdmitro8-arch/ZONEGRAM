@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -44,9 +45,9 @@ fun ZonegramApp() {
 
     MaterialTheme(
         colorScheme = darkColorScheme(
+            primary = Blue,
             background = Bg,
             surface = Panel,
-            primary = Blue,
             onBackground = White,
             onSurface = White
         )
@@ -55,14 +56,10 @@ fun ZonegramApp() {
             containerColor = Bg,
             bottomBar = {
                 NavigationBar(
-                    containerColor = Color(0xFF202D3A),
-                    contentColor = White
+                    containerColor = Color(0xFF202D3A)
                 ) {
-                    val tabs = listOf(
-                        "Чаты",
-                        "Контакты",
-                        "Настройки",
-                        "Профиль"
+                    val titles = listOf(
+                        "Чаты", "Контакты", "Настройки", "Профиль"
                     )
                     val icons = listOf(
                         Icons.Default.ChatBubbleOutline,
@@ -71,17 +68,16 @@ fun ZonegramApp() {
                         Icons.Default.Person
                     )
 
-                    tabs.forEachIndexed { index, title ->
+                    titles.forEachIndexed { index, title ->
                         NavigationBarItem(
                             selected = selectedTab == index,
                             onClick = { selectedTab = index },
                             icon = {
-                                Icon(
-                                    icons[index],
-                                    contentDescription = title
-                                )
+                                Icon(icons[index], contentDescription = title)
                             },
-                            label = { Text(title, fontSize = 11.sp) },
+                            label = {
+                                Text(title, fontSize = 11.sp)
+                            },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = Blue,
                                 selectedTextColor = Blue,
@@ -95,7 +91,7 @@ fun ZonegramApp() {
             }
         ) { padding ->
             Box(
-                modifier = Modifier
+                Modifier
                     .fillMaxSize()
                     .padding(padding)
             ) {
@@ -115,7 +111,7 @@ fun TopTitle(title: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 18.dp),
+            .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
@@ -147,7 +143,7 @@ data class ChatItem(
 @Composable
 fun ChatsScreen() {
     val chats = listOf(
-        ChatItem("Лиза", "Видео", "18:30", avatar = "Л"),
+        ChatItem("Лиза", "▶ Видеосообщение", "18:30", avatar = "Л"),
         ChatItem("Домик Сантиаго", "🎧 Музыка", "18:20", avatar = "Д"),
         ChatItem("9-А класс", "🎁 Стикос", "18:10", "1", "9"),
         ChatItem("Украинский Джокер", "Новое сообщение", "18:05", "3", "У"),
@@ -196,7 +192,7 @@ fun ChatRow(chat: ChatItem) {
             Text(
                 chat.message,
                 color = Muted,
-                fontSize = 15.sp,
+                fontSize = 14.sp,
                 maxLines = 1
             )
         }
@@ -206,7 +202,7 @@ fun ChatRow(chat: ChatItem) {
             if (chat.unread.isNotEmpty()) {
                 Spacer(Modifier.height(7.dp))
                 Box(
-                    modifier = Modifier
+                    Modifier
                         .clip(CircleShape)
                         .background(Blue)
                         .padding(horizontal = 8.dp, vertical = 3.dp)
@@ -234,11 +230,11 @@ fun ContactsScreen() {
         TopTitle("Мои абобусы")
 
         Column(
-            modifier = Modifier
+            Modifier
                 .padding(horizontal = 14.dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(Panel)
-                .padding(vertical = 10.dp)
+                .padding(vertical = 8.dp)
         ) {
             SimpleSetting(Icons.Default.PersonAdd, "Пригласить друзей")
             SimpleSetting(Icons.Default.Call, "Недавние звонки")
@@ -247,9 +243,9 @@ fun ContactsScreen() {
         Spacer(Modifier.height(18.dp))
 
         Column(
-            modifier = Modifier
-                .padding(horizontal = 14.dp)
+            Modifier
                 .fillMaxSize()
+                .padding(horizontal = 14.dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(Panel)
                 .padding(16.dp)
@@ -265,12 +261,12 @@ fun ContactsScreen() {
 
             contacts.forEach { contact ->
                 Row(
-                    modifier = Modifier
+                    Modifier
                         .fillMaxWidth()
                         .padding(vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Avatar(contact.first.first().toString(), 50)
+                    Avatar(contact.first.take(1), 50)
                     Spacer(Modifier.width(14.dp))
                     Column {
                         Text(
@@ -297,7 +293,7 @@ fun SettingsScreen() {
         TopTitle("Настройки")
 
         Column(
-            modifier = Modifier
+            Modifier
                 .fillMaxSize()
                 .padding(horizontal = 14.dp)
                 .clip(RoundedCornerShape(22.dp))
@@ -365,14 +361,14 @@ fun SettingsScreen() {
 @Composable
 fun ProfileScreen() {
     Column(
-        modifier = Modifier
+        Modifier
             .fillMaxSize()
             .padding(horizontal = 14.dp)
     ) {
         Row(
-            modifier = Modifier
+            Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp),
+                .padding(vertical = 10.dp),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             IconButton(onClick = {}) {
@@ -384,7 +380,7 @@ fun ProfileScreen() {
         }
 
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Avatar("Z", 116)
@@ -398,21 +394,33 @@ fun ProfileScreen() {
             Text("В сети", color = Muted, fontSize = 16.sp)
         }
 
-        Spacer(Modifier.height(30.dp))
+        Spacer(Modifier.height(28.dp))
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            ProfileButton(Icons.Default.CameraAlt, "Выбрать фото")
-            ProfileButton(Icons.Default.Edit, "Изменить")
-            ProfileButton(Icons.Default.Settings, "Настройки")
+            ProfileButton(
+                modifier = Modifier.weight(1f),
+                icon = Icons.Default.CameraAlt,
+                title = "Выбрать фото"
+            )
+            ProfileButton(
+                modifier = Modifier.weight(1f),
+                icon = Icons.Default.Edit,
+                title = "Изменить"
+            )
+            ProfileButton(
+                modifier = Modifier.weight(1f),
+                icon = Icons.Default.Settings,
+                title = "Настройки"
+            )
         }
 
         Spacer(Modifier.height(18.dp))
 
         Column(
-            modifier = Modifier
+            Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(22.dp))
                 .background(Panel)
@@ -426,7 +434,7 @@ fun ProfileScreen() {
         Spacer(Modifier.height(18.dp))
 
         Column(
-            modifier = Modifier
+            Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(22.dp))
                 .background(Panel)
@@ -451,12 +459,10 @@ fun ProfileScreen() {
 @Composable
 fun Avatar(letter: String, size: Int) {
     Box(
-        modifier = Modifier
+        Modifier
             .size(size.dp)
             .clip(CircleShape)
-            .background(
-                BrushColor
-            ),
+            .background(Color(0xFF315D83)),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -468,24 +474,22 @@ fun Avatar(letter: String, size: Int) {
     }
 }
 
-private val BrushColor = Color(0xFF315D83)
-
 @Composable
 fun SimpleSetting(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     title: String,
     subtitle: String = "",
     color: Color = Blue
 ) {
     Row(
-        modifier = Modifier
+        Modifier
             .fillMaxWidth()
             .clickable { }
-            .padding(horizontal = 18.dp, vertical = 13.dp),
+            .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            modifier = Modifier
+            Modifier
                 .size(46.dp)
                 .clip(RoundedCornerShape(14.dp))
                 .background(color),
@@ -508,12 +512,12 @@ fun SimpleSetting(
 
 @Composable
 fun ProfileButton(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    modifier: Modifier = Modifier,
+    icon: ImageVector,
     title: String
 ) {
     Column(
-        modifier = Modifier
-            .weight(1f)
+        modifier
             .clip(RoundedCornerShape(20.dp))
             .background(Color(0xFF263746))
             .clickable { }
@@ -525,7 +529,7 @@ fun ProfileButton(
         Text(
             title,
             color = White,
-            fontSize = 12.sp,
+            fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold
         )
     }
@@ -534,7 +538,7 @@ fun ProfileButton(
 @Composable
 fun ProfileInfo(value: String, label: String) {
     Column(
-        modifier = Modifier
+        Modifier
             .fillMaxWidth()
             .padding(vertical = 9.dp)
     ) {
