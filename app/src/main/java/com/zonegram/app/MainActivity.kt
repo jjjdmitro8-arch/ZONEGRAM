@@ -26,29 +26,17 @@ import androidx.compose.ui.unit.sp
 private val Bg = Color(0xFF17212B)
 private val Panel = Color(0xFF202B36)
 private val Blue = Color(0xFF3390EC)
-private val Secondary = Color(0xFF8494A4)
+private val Muted = Color(0xFF8795A3)
 private val White = Color(0xFFF5F7FA)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        window.statusBarColor = android.graphics.Color.rgb(23, 33, 43)
-        window.navigationBarColor = android.graphics.Color.rgb(23, 33, 43)
-
         setContent {
             ZonegramApp()
         }
     }
 }
-
-data class Chat(
-    val name: String,
-    val message: String,
-    val time: String,
-    val unread: Int,
-    val avatar: String
-)
 
 @Composable
 fun ZonegramApp() {
@@ -56,9 +44,9 @@ fun ZonegramApp() {
 
     MaterialTheme(
         colorScheme = darkColorScheme(
-            primary = Blue,
             background = Bg,
             surface = Panel,
+            primary = Blue,
             onBackground = White,
             onSurface = White
         )
@@ -67,48 +55,42 @@ fun ZonegramApp() {
             containerColor = Bg,
             bottomBar = {
                 NavigationBar(
-                    containerColor = Panel,
+                    containerColor = Color(0xFF202D3A),
                     contentColor = White
                 ) {
-                    NavigationBarItem(
-                        selected = selectedTab == 0,
-                        onClick = { selectedTab = 0 },
-                        icon = {
-                            Icon(Icons.Default.Chat, null)
-                        },
-                        label = { Text("Чаты") },
-                        colors = navColors()
+                    val tabs = listOf(
+                        "Чаты",
+                        "Контакты",
+                        "Настройки",
+                        "Профиль"
+                    )
+                    val icons = listOf(
+                        Icons.Default.ChatBubbleOutline,
+                        Icons.Default.AccountCircle,
+                        Icons.Default.Settings,
+                        Icons.Default.Person
                     )
 
-                    NavigationBarItem(
-                        selected = selectedTab == 1,
-                        onClick = { selectedTab = 1 },
-                        icon = {
-                            Icon(Icons.Default.Contacts, null)
-                        },
-                        label = { Text("Контакты") },
-                        colors = navColors()
-                    )
-
-                    NavigationBarItem(
-                        selected = selectedTab == 2,
-                        onClick = { selectedTab = 2 },
-                        icon = {
-                            Icon(Icons.Default.Settings, null)
-                        },
-                        label = { Text("Настройки") },
-                        colors = navColors()
-                    )
-
-                    NavigationBarItem(
-                        selected = selectedTab == 3,
-                        onClick = { selectedTab = 3 },
-                        icon = {
-                            Icon(Icons.Default.Person, null)
-                        },
-                        label = { Text("Профиль") },
-                        colors = navColors()
-                    )
+                    tabs.forEachIndexed { index, title ->
+                        NavigationBarItem(
+                            selected = selectedTab == index,
+                            onClick = { selectedTab = index },
+                            icon = {
+                                Icon(
+                                    icons[index],
+                                    contentDescription = title
+                                )
+                            },
+                            label = { Text(title, fontSize = 11.sp) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = Blue,
+                                selectedTextColor = Blue,
+                                indicatorColor = Color(0xFF263B50),
+                                unselectedIconColor = White,
+                                unselectedTextColor = White
+                            )
+                        )
+                    }
                 }
             }
         ) { padding ->
@@ -129,159 +111,107 @@ fun ZonegramApp() {
 }
 
 @Composable
-fun navColors() = NavigationBarItemDefaults.colors(
-    selectedIconColor = Blue,
-    selectedTextColor = Blue,
-    indicatorColor = Color(0xFF263D52),
-    unselectedIconColor = Secondary,
-    unselectedTextColor = Secondary
-)
-
-@Composable
-fun Header(title: String, search: Boolean = true) {
+fun TopTitle(title: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 18.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 20.dp, vertical = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
             title,
-            fontSize = 25.sp,
-            fontWeight = FontWeight.Bold,
             color = White,
-            modifier = Modifier.weight(1f)
+            fontSize = 25.sp,
+            fontWeight = FontWeight.Bold
         )
-
-        if (search) {
+        Row {
             IconButton(onClick = {}) {
-                Icon(Icons.Default.Search, "Поиск", tint = White)
+                Icon(Icons.Default.Search, null, tint = White)
             }
-        }
-
-        IconButton(onClick = {}) {
-            Icon(Icons.Default.MoreVert, "Меню", tint = White)
+            IconButton(onClick = {}) {
+                Icon(Icons.Default.MoreVert, null, tint = White)
+            }
         }
     }
 }
+
+data class ChatItem(
+    val name: String,
+    val message: String,
+    val time: String,
+    val unread: String = "",
+    val avatar: String
+)
 
 @Composable
 fun ChatsScreen() {
     val chats = listOf(
-        Chat("Александр", "Привет! Как дела?", "18:30", 2, "А"),
-        Chat("Друзья", "Максим: Всем привет!", "18:15", 5, "Д"),
-        Chat("Новости", "Последние новости", "17:42", 0, "Н"),
-        Chat("Иван", "Отправил фотографию", "16:20", 1, "И"),
-        Chat("ZONEGRAM", "Добро пожаловать!", "15:10", 0, "Z")
+        ChatItem("Лиза", "Видео", "18:30", avatar = "Л"),
+        ChatItem("Домик Сантиаго", "🎧 Музыка", "18:20", avatar = "Д"),
+        ChatItem("9-А класс", "🎁 Стикос", "18:10", "1", "9"),
+        ChatItem("Украинский Джокер", "Новое сообщение", "18:05", "3", "У"),
+        ChatItem("Україна 24/7 - новини", "Новости", "17:55", "5", "У"),
+        ChatItem("Ответы", "Пересланное сообщение", "17:40", "1", "↩"),
+        ChatItem("в IT и выйти", "Новое сообщение", "17:20", "2", "I"),
+        ChatItem("Адвокат Права", "Видео", "17:00", avatar = "А"),
+        ChatItem("Тризуб 🇺🇦", "Сообщение", "16:45", avatar = "Т")
     )
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        Header("ZONEGRAM")
+    Column(Modifier.fillMaxSize()) {
+        TopTitle("ZONEGRAM")
 
-        OutlinedTextField(
-            value = "",
-            onValueChange = {},
-            readOnly = true,
-            placeholder = {
-                Text("Поиск", color = Secondary)
-            },
-            leadingIcon = {
-                Icon(Icons.Default.Search, null, tint = Secondary)
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .height(56.dp),
-            shape = RoundedCornerShape(18.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                unfocusedBorderColor = Panel,
-                focusedBorderColor = Blue
-            )
-        )
-
-        Text(
-            "Все чаты",
-            color = Blue,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(18.dp)
-        )
-
-        LazyColumn {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = 12.dp)
+        ) {
             items(chats) { chat ->
-                ChatItem(chat)
+                ChatRow(chat)
             }
         }
     }
 }
 
 @Composable
-fun ChatItem(chat: Chat) {
+fun ChatRow(chat: ChatItem) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { }
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .clip(CircleShape)
-                .background(
-                    listOf(
-                        Color(0xFF3478A8),
-                        Color(0xFF5B7790),
-                        Color(0xFF477B70),
-                        Color(0xFF8B6A91)
-                    )[chat.name.length % 4]
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                chat.avatar,
-                color = White,
-                fontSize = 24.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
+        Avatar(chat.avatar, 58)
 
-        Spacer(Modifier.width(13.dp))
+        Spacer(Modifier.width(14.dp))
 
-        Column(modifier = Modifier.weight(1f)) {
+        Column(Modifier.weight(1f)) {
             Text(
                 chat.name,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = White
+                color = White,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold
             )
-
             Spacer(Modifier.height(5.dp))
-
             Text(
                 chat.message,
-                fontSize = 14.sp,
-                color = Secondary,
+                color = Muted,
+                fontSize = 15.sp,
                 maxLines = 1
             )
         }
 
         Column(horizontalAlignment = Alignment.End) {
-            Text(chat.time, fontSize = 12.sp, color = Secondary)
-
-            if (chat.unread > 0) {
-                Spacer(Modifier.height(6.dp))
+            Text(chat.time, color = Muted, fontSize = 12.sp)
+            if (chat.unread.isNotEmpty()) {
+                Spacer(Modifier.height(7.dp))
                 Box(
                     modifier = Modifier
                         .clip(CircleShape)
                         .background(Blue)
-                        .padding(horizontal = 7.dp, vertical = 3.dp)
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
-                    Text(
-                        chat.unread.toString(),
-                        color = White,
-                        fontSize = 11.sp
-                    )
+                    Text(chat.unread, color = White, fontSize = 12.sp)
                 }
             }
         }
@@ -290,56 +220,70 @@ fun ChatItem(chat: Chat) {
 
 @Composable
 fun ContactsScreen() {
+    val contacts = listOf(
+        "aMn" to "Торчит тут",
+        "Анетта" to "Торчит тут",
+        "Ліза" to "была недавно",
+        "Иван" to "был недавно",
+        "Enigma" to "был недавно",
+        "Lor17Zz" to "был недавно",
+        "....ml" to "был недавно"
+    )
+
     Column(Modifier.fillMaxSize()) {
-        Header("Контакты")
+        TopTitle("Мои абобусы")
 
-        Text(
-            "Пригласить друзей",
-            color = Blue,
-            fontSize = 16.sp,
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .clickable { }
-                .padding(18.dp)
-        )
+                .padding(horizontal = 14.dp)
+                .clip(RoundedCornerShape(22.dp))
+                .background(Panel)
+                .padding(vertical = 10.dp)
+        ) {
+            SimpleSetting(Icons.Default.PersonAdd, "Пригласить друзей")
+            SimpleSetting(Icons.Default.Call, "Недавние звонки")
+        }
 
-        val contacts = listOf(
-            "Александр",
-            "Максим",
-            "Иван",
-            "Дмитрий",
-            "Андрей",
-            "Екатерина"
-        )
+        Spacer(Modifier.height(18.dp))
 
-        LazyColumn {
-            items(contacts) { name ->
+        Column(
+            modifier = Modifier
+                .padding(horizontal = 14.dp)
+                .fillMaxSize()
+                .clip(RoundedCornerShape(22.dp))
+                .background(Panel)
+                .padding(16.dp)
+        ) {
+            Text(
+                "По времени захода",
+                color = Color(0xFF79BDF5),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(Modifier.height(12.dp))
+
+            contacts.forEach { contact ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { }
-                        .padding(16.dp),
+                        .padding(vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(50.dp)
-                            .clip(CircleShape)
-                            .background(Blue),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            name.take(1),
-                            fontSize = 21.sp,
-                            color = White
-                        )
-                    }
-
+                    Avatar(contact.first.first().toString(), 50)
                     Spacer(Modifier.width(14.dp))
-
                     Column {
-                        Text(name, color = White, fontSize = 17.sp)
-                        Text("В сети", color = Blue, fontSize = 13.sp)
+                        Text(
+                            contact.first,
+                            color = White,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            contact.second,
+                            color = Muted,
+                            fontSize = 14.sp
+                        )
                     }
                 }
             }
@@ -349,129 +293,253 @@ fun ContactsScreen() {
 
 @Composable
 fun SettingsScreen() {
-    val settings = listOf(
-        Triple("Аккаунт", "Номер, имя пользователя, о себе", Icons.Default.Person),
-        Triple("Настройки чатов", "Обои, ночной режим, анимации", Icons.Default.Chat),
-        Triple("Конфиденциальность", "Время захода и настройки доступа", Icons.Default.Lock),
-        Triple("Уведомления", "Звуки и уведомления", Icons.Default.Notifications),
-        Triple("Данные и память", "Настройки загрузки медиафайлов", Icons.Default.Storage),
-        Triple("Устройства", "Активные сеансы", Icons.Default.Devices),
-        Triple("Папки с чатами", "Сортировка чатов", Icons.Default.Folder),
-        Triple("О приложении", "ZONEGRAM 1.0", Icons.Default.Info)
-    )
-
     Column(Modifier.fillMaxSize()) {
-        Header("Настройки", search = false)
+        TopTitle("Настройки")
 
-        LazyColumn {
-            items(settings) { item ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { }
-                        .padding(horizontal = 20.dp, vertical = 17.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        item.third,
-                        null,
-                        tint = Blue,
-                        modifier = Modifier.size(28.dp)
-                    )
-
-                    Spacer(Modifier.width(20.dp))
-
-                    Column {
-                        Text(item.first, color = White, fontSize = 17.sp)
-                        Spacer(Modifier.height(4.dp))
-                        Text(item.second, color = Secondary, fontSize = 13.sp)
-                    }
-                }
-            }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 14.dp)
+                .clip(RoundedCornerShape(22.dp))
+                .background(Panel)
+                .padding(vertical = 8.dp)
+        ) {
+            SimpleSetting(
+                Icons.Default.AccountCircle,
+                "Аккаунт",
+                "Номер, имя пользователя, «О себе»",
+                Color(0xFF299EDB)
+            )
+            SimpleSetting(
+                Icons.Default.ChatBubble,
+                "Настройки чатов",
+                "Обои, ночной режим, анимации",
+                Color(0xFFE6A126)
+            )
+            SimpleSetting(
+                Icons.Default.VpnKey,
+                "Конфиденциальность",
+                "Время захода, устройства, ключи доступа",
+                Color(0xFF43BB65)
+            )
+            SimpleSetting(
+                Icons.Default.Notifications,
+                "Уведомления",
+                "Звуки, звонки, счётчик сообщений",
+                Color(0xFFE65367)
+            )
+            SimpleSetting(
+                Icons.Default.PieChart,
+                "Данные и память",
+                "Настройки загрузки медиафайлов",
+                Color(0xFF477FE5)
+            )
+            SimpleSetting(
+                Icons.Default.Folder,
+                "Папки с чатами",
+                "Сортировка чатов по папкам",
+                Color(0xFF269EDB)
+            )
+            SimpleSetting(
+                Icons.Default.Devices,
+                "Устройства",
+                "Управление активными сеансами",
+                Color(0xFF25B6BD)
+            )
+            SimpleSetting(
+                Icons.Default.BatteryChargingFull,
+                "Энергосбережение",
+                "Настройки энергопотребления",
+                Color(0xFFE98A32)
+            )
+            SimpleSetting(
+                Icons.Default.Info,
+                "О приложении",
+                "Версия ZONEGRAM",
+                Color(0xFF8C6DDB)
+            )
         }
     }
 }
 
 @Composable
 fun ProfileScreen() {
-    var name by remember { mutableStateOf("ZONEGRAM User") }
-    var username by remember { mutableStateOf("@zonegram_user") }
-
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(horizontal = 14.dp)
     ) {
-        Header("Профиль", search = false)
-
-        Spacer(Modifier.height(25.dp))
-
-        Box(
+        Row(
             modifier = Modifier
-                .size(112.dp)
-                .clip(CircleShape)
-                .background(Blue),
-            contentAlignment = Alignment.Center
+                .fillMaxWidth()
+                .padding(vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Icon(
-                Icons.Default.Person,
-                null,
-                tint = White,
-                modifier = Modifier.size(70.dp)
+            IconButton(onClick = {}) {
+                Icon(Icons.Default.QrCode, null, tint = White)
+            }
+            IconButton(onClick = {}) {
+                Icon(Icons.Default.MoreVert, null, tint = White)
+            }
+        }
+
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Avatar("Z", 116)
+            Spacer(Modifier.height(15.dp))
+            Text(
+                "ZONEGRAM USER",
+                color = White,
+                fontSize = 25.sp,
+                fontWeight = FontWeight.Bold
             )
+            Text("В сети", color = Muted, fontSize = 16.sp)
+        }
+
+        Spacer(Modifier.height(30.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            ProfileButton(Icons.Default.CameraAlt, "Выбрать фото")
+            ProfileButton(Icons.Default.Edit, "Изменить")
+            ProfileButton(Icons.Default.Settings, "Настройки")
         }
 
         Spacer(Modifier.height(18.dp))
 
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(22.dp))
+                .background(Panel)
+                .padding(18.dp)
+        ) {
+            ProfileInfo("@zonegram_user", "Имя пользователя")
+            ProfileInfo("Привет! Я использую ZONEGRAM.", "О себе")
+            ProfileInfo("Не указан", "День рождения")
+        }
+
+        Spacer(Modifier.height(18.dp))
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(22.dp))
+                .background(Panel)
+                .padding(18.dp)
+        ) {
+            Text(
+                "Публикации",
+                color = Blue,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Spacer(Modifier.height(10.dp))
+            Text(
+                "Здесь будут публикации профиля",
+                color = Muted,
+                fontSize = 14.sp
+            )
+        }
+    }
+}
+
+@Composable
+fun Avatar(letter: String, size: Int) {
+    Box(
+        modifier = Modifier
+            .size(size.dp)
+            .clip(CircleShape)
+            .background(
+                BrushColor
+            ),
+        contentAlignment = Alignment.Center
+    ) {
         Text(
-            name,
+            letter.take(1).uppercase(),
             color = White,
-            fontSize = 25.sp,
+            fontSize = (size / 2).sp,
             fontWeight = FontWeight.Bold
         )
+    }
+}
 
-        Text(username, color = Secondary, fontSize = 16.sp)
+private val BrushColor = Color(0xFF315D83)
 
-        Spacer(Modifier.height(30.dp))
-
-        Card(
-            colors = CardDefaults.cardColors(containerColor = Panel),
-            shape = RoundedCornerShape(20.dp),
-            modifier = Modifier.fillMaxWidth()
+@Composable
+fun SimpleSetting(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    subtitle: String = "",
+    color: Color = Blue
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { }
+            .padding(horizontal = 18.dp, vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(46.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(color),
+            contentAlignment = Alignment.Center
         ) {
-            Column(Modifier.padding(18.dp)) {
-                Text("Имя", color = Secondary, fontSize = 13.sp)
-                Text(name, color = White, fontSize = 17.sp)
+            Icon(icon, null, tint = White)
+        }
 
-                HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 14.dp),
-                    color = Bg
-                )
+        Spacer(Modifier.width(16.dp))
 
-                Text("Имя пользователя", color = Secondary, fontSize = 13.sp)
-                Text(username, color = White, fontSize = 17.sp)
-
-                HorizontalDivider(
-                    modifier = Modifier.padding(vertical = 14.dp),
-                    color = Bg
-                )
-
-                Text("О себе", color = Secondary, fontSize = 13.sp)
-                Text("Пользователь ZONEGRAM", color = White, fontSize = 17.sp)
+        Column {
+            Text(title, color = White, fontSize = 18.sp)
+            if (subtitle.isNotEmpty()) {
+                Spacer(Modifier.height(4.dp))
+                Text(subtitle, color = Muted, fontSize = 13.sp)
             }
         }
+    }
+}
 
-        Spacer(Modifier.height(20.dp))
+@Composable
+fun ProfileButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String
+) {
+    Column(
+        modifier = Modifier
+            .weight(1f)
+            .clip(RoundedCornerShape(20.dp))
+            .background(Color(0xFF263746))
+            .clickable { }
+            .padding(vertical = 15.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon(icon, null, tint = White, modifier = Modifier.size(27.dp))
+        Spacer(Modifier.height(8.dp))
+        Text(
+            title,
+            color = White,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+    }
+}
 
-        Button(
-            onClick = {
-                name = "ZONEGRAM User"
-                username = "@zonegram_user"
-            },
-            colors = ButtonDefaults.buttonColors(containerColor = Blue)
-        ) {
-            Text("Редактировать профиль")
-        }
+@Composable
+fun ProfileInfo(value: String, label: String) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 9.dp)
+    ) {
+        Text(value, color = White, fontSize = 18.sp)
+        Spacer(Modifier.height(4.dp))
+        Text(label, color = Muted, fontSize = 14.sp)
     }
 }
